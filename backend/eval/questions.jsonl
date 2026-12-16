@@ -1,0 +1,69 @@
+{"q": "What's the deductible on my renters insurance?", "doc": "renters_insurance_policy.txt", "evidence": "Deductible: $500 per occurrence", "answer": "$500 per occurrence, for personal property only"}
+{"q": "How much personal property coverage do I have?", "doc": "renters_insurance_policy.txt", "evidence": "Coverage C - Personal Property: $30,000", "answer": "$30,000"}
+{"q": "Is flood damage covered by my renters policy?", "doc": "renters_insurance_policy.txt", "evidence": "Flood, including surface water", "answer": "No, flood is excluded"}
+{"q": "If my basement drain backs up and ruins my stuff, am I covered?", "doc": "renters_insurance_policy.txt", "evidence": "backs up through sewers or drains", "answer": "No, unless you buy the water backup endorsement HG-WB-02"}
+{"q": "Will insurance pay full replacement cost for my laptop or the depreciated value?", "doc": "renters_insurance_policy.txt", "evidence": "actual cash value at the time of loss", "answer": "Actual cash value (depreciated); replacement cost endorsement isn't on the policy"}
+{"q": "How much will they pay if my jewelry is stolen?", "doc": "renters_insurance_policy.txt", "evidence": "$1,500 for loss by theft of jewelry", "answer": "Up to $1,500"}
+{"q": "Is an earthquake covered?", "doc": "renters_insurance_policy.txt", "evidence": "Earth movement, including earthquake", "answer": "No, earth movement is excluded"}
+{"q": "How long do I have to sue the insurance company after a loss?", "doc": "renters_insurance_policy.txt", "evidence": "within two years after the date of loss", "answer": "Two years after the date of loss"}
+{"q": "When do I need to send proof of loss?", "doc": "renters_insurance_policy.txt", "evidence": "within 60 days after our request", "answer": "Within 60 days after the insurer asks"}
+{"q": "How much liability coverage does my renters policy include?", "doc": "renters_insurance_policy.txt", "evidence": "Coverage E - Personal Liability: $100,000", "answer": "$100,000 per occurrence"}
+{"q": "What is my monthly insurance premium?", "doc": "renters_insurance_policy.txt", "evidence": "monthly installments of $15.50", "answer": "$15.50 a month ($186 a year)"}
+{"q": "Are bed bugs covered?", "doc": "renters_insurance_policy.txt", "evidence": "Bed bugs, rodents, insects and vermin", "answer": "No"}
+{"q": "If my apartment becomes unlivable after a fire, will they pay for a hotel?", "doc": "renters_insurance_policy.txt", "evidence": "not fit to live in", "answer": "Yes, Loss of Use covers extra living expenses up to $9,000"}
+{"q": "How much notice does the insurer have to give before not renewing?", "doc": "renters_insurance_policy.txt", "evidence": "at least 45 days notice before the expiration", "answer": "At least 45 days"}
+{"q": "Is there a grace period if I pay my insurance late?", "doc": "renters_insurance_policy.txt", "evidence": "grace period of 15 days", "answer": "Yes, 15 days"}
+{"q": "How much is my rent and when is it due?", "doc": "apartment_lease.txt", "evidence": "Monthly rent is $1,450.00", "answer": "$1,450, due on the 1st"}
+{"q": "What happens if I pay rent late?", "doc": "apartment_lease.txt", "evidence": "initial late fee of $75", "answer": "$75 after the 5th plus $10/day, capped at $175"}
+{"q": "When will I get my security deposit back after moving out?", "doc": "apartment_lease.txt", "evidence": "within 30 days after Tenant surrenders", "answer": "Within 30 days after you move out and give a forwarding address"}
+{"q": "Can I use my deposit as my last month's rent?", "doc": "apartment_lease.txt", "evidence": "may not be used by Tenant as payment of the last month", "answer": "No"}
+{"q": "Does the lease renew automatically?", "doc": "apartment_lease.txt", "evidence": "automatically renews on a month-to-month", "answer": "Yes, month-to-month unless 60 days notice is given"}
+{"q": "Which utilities do I have to pay for?", "doc": "apartment_lease.txt", "evidence": "Tenant is responsible for electricity, internet, and gas", "answer": "Electricity, internet and gas"}
+{"q": "Can I get a cat?", "doc": "apartment_lease.txt", "evidence": "No pets are allowed without a signed Pet Addendum", "answer": "Only with a Pet Addendum: $300 fee plus $35/month"}
+{"q": "How much does it cost to break my lease early?", "doc": "apartment_lease.txt", "evidence": "early termination fee equal to two months", "answer": "60 days notice plus $2,900 (two months' rent)"}
+{"q": "Can I list my apartment on Airbnb?", "doc": "apartment_lease.txt", "evidence": "short-term rentals such as Airbnb", "answer": "No, not without the landlord's written consent"}
+{"q": "How quickly does the landlord have to fix my heat if it stops working?", "doc": "apartment_lease.txt", "evidence": "within 24 hours", "answer": "Within 24 hours (emergency repair)"}
+{"q": "How much notice does the landlord give before coming in?", "doc": "apartment_lease.txt", "evidence": "at least 24 hours notice", "answer": "At least 24 hours, except emergencies"}
+{"q": "How long can a friend stay with me?", "doc": "apartment_lease.txt", "evidence": "more than 14 consecutive days", "answer": "Up to 14 consecutive days and 30 days a year"}
+{"q": "What are the quiet hours?", "doc": "apartment_lease.txt", "evidence": "10:00 p.m. to 8:00 a.m.", "answer": "10 p.m. to 8 a.m."}
+{"q": "How much liability insurance does my landlord require me to carry?", "doc": "apartment_lease.txt", "evidence": "at least $100,000 in personal liability", "answer": "At least $100,000"}
+{"q": "Is carpet cleaning required when I move out?", "doc": "apartment_lease.txt", "evidence": "Professional carpet cleaning is required", "answer": "Yes, or it's deducted from the deposit"}
+{"q": "How often should I change the HVAC filter?", "doc": "apartment_lease.txt", "evidence": "every 90 days", "answer": "Every 90 days"}
+{"q": "How much do I owe the hospital?", "doc": "medical_bill_eob.txt", "evidence": "Amount Due From Patient: $839.00", "answer": "$839"}
+{"q": "When is my hospital bill due?", "doc": "medical_bill_eob.txt", "evidence": "Payment Due Date: November 13, 2026", "answer": "November 13, 2026"}
+{"q": "Can I pay the ER bill in installments?", "doc": "medical_bill_eob.txt", "evidence": "interest-free payment plan of up to 12 months", "answer": "Yes, interest-free for up to 12 months"}
+{"q": "How much did the CT scan cost?", "doc": "medical_bill_eob.txt", "evidence": "CT scan, head without contrast (CPT 70450): $2,340.00", "answer": "$2,340 before insurance"}
+{"q": "How much did insurance pay on the hospital visit?", "doc": "medical_bill_eob.txt", "evidence": "Insurance Payment received September 28, 2026: $2,915.40", "answer": "$2,915.40"}
+{"q": "Have I met my health plan deductible?", "doc": "medical_bill_eob.txt", "evidence": "Deductible met to date, including this claim: $1,500.00", "answer": "Yes, $1,500 of $1,500"}
+{"q": "How close am I to my out-of-pocket maximum?", "doc": "medical_bill_eob.txt", "evidence": "Out-of-pocket met to date: $2,385.00", "answer": "$2,385 of $6,000"}
+{"q": "Do I qualify for financial help with my medical bill?", "doc": "medical_bill_eob.txt", "evidence": "at or below 300% of the Federal Poverty Guidelines", "answer": "If household income is at or below 300% of the poverty guidelines; apply within 240 days"}
+{"q": "How long do I have to appeal the insurance decision?", "doc": "medical_bill_eob.txt", "evidence": "within 180 days of the date of this notice", "answer": "180 days"}
+{"q": "When will an unpaid medical bill go to collections?", "doc": "medical_bill_eob.txt", "evidence": "within 90 days of the statement date may be referred to a collection", "answer": "After 90 days without payment or a plan"}
+{"q": "Can I dispute a charge on my hospital bill?", "doc": "medical_bill_eob.txt", "evidence": "within 60 days of this statement to dispute", "answer": "Yes, within 60 days; collections pause during review"}
+{"q": "What's the interest rate on my car loan?", "doc": "auto_loan_agreement.txt", "evidence": "Annual Percentage Rate (APR): 7.49%", "answer": "7.49% APR"}
+{"q": "How much is my monthly car payment?", "doc": "auto_loan_agreement.txt", "evidence": "Amount of each payment: $387.71", "answer": "$387.71 for 60 months"}
+{"q": "How much interest will I pay over the life of the auto loan?", "doc": "auto_loan_agreement.txt", "evidence": "Finance Charge (the dollar amount the credit will cost you): $3,412.68", "answer": "$3,412.68"}
+{"q": "Is there a penalty for paying off the car early?", "doc": "auto_loan_agreement.txt", "evidence": "without penalty", "answer": "No"}
+{"q": "What's the late fee on my car payment?", "doc": "auto_loan_agreement.txt", "evidence": "5% of the unpaid portion", "answer": "5% after 10 days, max $25"}
+{"q": "Can I cancel the GAP coverage I bought with the car?", "doc": "auto_loan_agreement.txt", "evidence": "cancel the GAP waiver", "answer": "Yes, full refund within 60 days, prorated after"}
+{"q": "When can they repossess my car?", "doc": "auto_loan_agreement.txt", "evidence": "notice of default and right to cure", "answer": "After default; you get a 20-day right-to-cure notice first"}
+{"q": "Can I opt out of arbitration on the car contract?", "doc": "auto_loan_agreement.txt", "evidence": "reject this arbitration clause", "answer": "Yes, by written notice within 30 days of the contract date"}
+{"q": "What insurance does the car lender require?", "doc": "auto_loan_agreement.txt", "evidence": "comprehensive and collision coverage", "answer": "Comprehensive and collision, deductibles up to $1,000, lender as loss payee"}
+{"q": "Can I return the car within a few days of buying it?", "doc": "auto_loan_agreement.txt", "evidence": "does not provide a cooling-off period", "answer": "No, Ohio has no cooling-off period"}
+{"q": "What's the base salary in my offer?", "doc": "job_offer_letter.txt", "evidence": "$128,000 per year", "answer": "$128,000 a year"}
+{"q": "Do I have to pay back the signing bonus if I quit?", "doc": "job_offer_letter.txt", "evidence": "repay the full signing bonus", "answer": "Yes, if you leave within 12 months"}
+{"q": "How do my RSUs vest?", "doc": "job_offer_letter.txt", "evidence": "25% vests on the first anniversary", "answer": "4 years, 1-year cliff for 25%, then quarterly"}
+{"q": "What is the 401k match?", "doc": "job_offer_letter.txt", "evidence": "100% of the first 4%", "answer": "100% of the first 4%, vests immediately"}
+{"q": "How many vacation days do I get?", "doc": "job_offer_letter.txt", "evidence": "20 days of paid time off", "answer": "20 PTO days plus 10 holidays"}
+{"q": "Is there a non-compete in my offer?", "doc": "job_offer_letter.txt", "evidence": "For 12 months after your employment ends", "answer": "Yes, 12 months for listed competitors; 18-month non-solicit"}
+{"q": "When does the job offer expire?", "doc": "job_offer_letter.txt", "evidence": "December 4, 2026", "answer": "5 p.m. ET, December 4, 2026"}
+{"q": "How much parental leave would I get?", "doc": "job_offer_letter.txt", "evidence": "Parental leave is 16 weeks", "answer": "16 weeks paid after 6 months"}
+{"q": "Which days do I need to be in the office?", "doc": "job_offer_letter.txt", "evidence": "Tuesdays, Wednesdays and Thursdays", "answer": "Tuesday to Thursday"}
+{"q": "How much does the IRS say I owe?", "doc": "irs_notice.txt", "evidence": "Amount you owe: $1,286.00", "answer": "$1,286"}
+{"q": "What's the deadline to respond to the IRS letter?", "doc": "irs_notice.txt", "evidence": "Response due date: September 2, 2026", "answer": "September 2, 2026"}
+{"q": "Why did the IRS send me this notice?", "doc": "irs_notice.txt", "evidence": "does not match the information you reported", "answer": "Third-party income info didn't match the 2024 return"}
+{"q": "Should I file an amended return for the IRS notice?", "doc": "irs_notice.txt", "evidence": "Do not file an amended return", "answer": "No, respond on the response form"}
+{"q": "What happens if I ignore the CP2000?", "doc": "irs_notice.txt", "evidence": "Statutory Notice of Deficiency", "answer": "They send a Notice of Deficiency with 90 days to petition Tax Court, then assess"}
+{"q": "Can I get more time to respond to the IRS?", "doc": "irs_notice.txt", "evidence": "30-day extension", "answer": "Yes, a 30-day extension by phone; interest keeps accruing"}
+{"q": "Can the IRS penalty be removed?", "doc": "irs_notice.txt", "evidence": "reasonable cause and that you acted in good faith", "answer": "Yes, if you show reasonable cause and good faith"}
+{"q": "What income did I forget to report?", "doc": "irs_notice.txt", "evidence": "You did not report this transaction", "answer": "A brokerage sale ($14,200 proceeds) and $500 of bank interest"}

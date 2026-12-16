@@ -1,0 +1,49 @@
+RIVERSIDE GENERAL HOSPITAL
+PATIENT BILLING STATEMENT
+
+Statement Date: October 14, 2026
+Account Number: RGH-00983321
+Patient: Jordan Avery
+Guarantor: Jordan Avery
+Date of Service: September 2, 2026
+Attending Provider: Dr. Lena Ortiz, Emergency Medicine
+
+SUMMARY OF CHARGES
+Emergency department visit, level 4 (CPT 99284): $1,820.00
+CT scan, head without contrast (CPT 70450): $2,340.00
+Comprehensive metabolic panel (CPT 80053): $310.00
+Complete blood count (CPT 85025): $145.00
+IV infusion, hydration, first hour (CPT 96360): $480.00
+Ondansetron injection, 1 mg (HCPCS J2405): $62.00
+Total Charges: $5,157.00
+
+INSURANCE ACTIVITY
+Primary Insurance: Northline Health PPO, Member ID NHP77120045
+Insurance Payment received September 28, 2026: $2,915.40
+Contractual Adjustment (network discount): $1,402.60
+Total Insurance Payments and Adjustments: $4,318.00
+
+PATIENT RESPONSIBILITY
+Amount applied to deductible: $500.00
+Coinsurance (20%): $289.00
+Emergency room copay: $50.00
+Amount Due From Patient: $839.00
+Payment Due Date: November 13, 2026
+
+IMPORTANT INFORMATION ABOUT YOUR BILL
+If you cannot pay the full balance by the due date, you may set up an interest-free payment plan of up to 12 months by calling our billing office at 1-800-555-0147, Monday through Friday, 8 a.m. to 6 p.m. Balances not paid or placed on a payment plan within 90 days of the statement date may be referred to a collection agency.
+
+Financial Assistance. Riverside General offers financial assistance to patients with household income at or below 300% of the Federal Poverty Guidelines. Applications are accepted up to 240 days after the first billing statement. Patients approved for assistance may receive a discount of 50% to 100% of the patient balance.
+
+Itemized Bill. You have the right to request a fully itemized bill at no cost. If you believe a charge is incorrect, contact the billing office within 60 days of this statement to dispute it. Collection activity will be paused while a dispute is under review.
+
+EXPLANATION OF BENEFITS (from Northline Health PPO)
+Claim Number: NHP-CLM-2026-554210
+Plan Year Deductible: $1,500.00. Deductible met to date, including this claim: $1,500.00.
+Out-of-pocket Maximum: $6,000.00. Out-of-pocket met to date: $2,385.00.
+Network Status: In-network.
+CT scan (CPT 70450) was approved under prior-authorization waiver for emergency services.
+Remark Code N130: Consult plan benefit documents for information about restrictions for this service.
+Appeals: If you disagree with this decision, you may file an appeal within 180 days of the date of this notice by writing to Northline Health Appeals, PO Box 4410, Hartford, CT 06101.
+
+Paying online: Visit riversidegeneral.example/pay and enter account number RGH-00983321. We accept Visa, Mastercard, Discover, HSA and FSA cards.
