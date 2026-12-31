@@ -1,0 +1,14 @@
+# One-click deploy on Render: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: docsensei
+    runtime: docker
+    plan: starter          # a persistent disk needs a paid plan
+    healthCheckPath: /api/health
+    envVars:
+      - key: DOCSENSEI_SECRET_KEY
+        generateValue: true  # encrypts users' saved API keys
+    disk:
+      name: docsensei-data
+      mountPath: /data       # SQLite, ChromaDB and uploads live here
+      sizeGB: 1

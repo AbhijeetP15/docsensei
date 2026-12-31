@@ -45,9 +45,21 @@ def conn():
         c.close()
 
 
+# Columns added after v0.1; added to old databases on startup.
+MIGRATIONS = {
+    "users": {"api_key_enc": "TEXT", "api_key_hint": "TEXT"},
+    "documents": {"ocr": "INTEGER NOT NULL DEFAULT 0"},
+}
+
+
 def init() -> None:
     with conn() as c:
         c.executescript(SCHEMA)
+        for table, cols in MIGRATIONS.items():
+            have = {r["name"] for r in c.execute(f"PRAGMA table_info({table})")}
+            for col, ddl in cols.items():
+                if col not in have:
+                    c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
 
 
 def _hash(password: str, salt: bytes | None = None) -> str:
@@ -91,11 +103,11 @@ def user_for_token(token: str) -> int | None:
     return row["user_id"] if row else None
 
 
-def add_document(doc_id: str, user_id: int, filename: str, doc_type: str, pages: int, chunks: int) -> None:
+def add_document(doc_id: str, user_id: int, filename: str, doc_type: str, pages: int, chunks: int, ocr: bool = False) -> None:
     with conn() as c:
         c.execute(
-            "INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (doc_id, user_id, filename, doc_type, pages, chunks, time.time()),
+            "INSERT INTO documents (id, user_id, filename, doc_type, pages, chunks, created_at, ocr) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (doc_id, user_id, filename, doc_type, pages, chunks, time.time(), int(ocr)),
         )
 
 
@@ -111,3 +123,19 @@ def delete_document(doc_id: str, user_id: int) -> bool:
     with conn() as c:
         cur = c.execute("DELETE FROM documents WHERE id = ? AND user_id = ?", (doc_id, user_id))
         return cur.rowcount > 0
+
+
+def get_user(user_id: int) -> dict:
+    with conn() as c:
+        row = c.execute("SELECT id, email, api_key_enc, api_key_hint FROM users WHERE id = ?", (user_id,)).fetchone()
+    return dict(row)
+
+
+def set_api_key(user_id: int, enc: str | None, hint: str | None) -> None:
+    with conn() as c:
+        c.execute("UPDATE users SET api_key_enc = ?, api_key_hint = ? WHERE id = ?", (enc, hint, user_id))
+
+
+def delete_token(token: str) -> None:
+    with conn() as c:
+        c.execute("DELETE FROM tokens WHERE token = ?", (token,))

@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import llm, main  # noqa: E402
+from app import llm, main, ocr  # noqa: E402
 from app.ingest import chunk_pages, guess_doc_type  # noqa: E402
 
 SAMPLES = Path(__file__).resolve().parent.parent / "eval" / "sample_docs"
@@ -25,7 +25,7 @@ def auth(email: str) -> dict:
 
 @pytest.fixture(autouse=True)
 def fake_claude(monkeypatch):
-    def fake_answer(question, hits, history=None):
+    def fake_answer(question, hits, history=None, api_key=None):
         return {"answer": f"Answer citing [1] from {hits[0].filename}" if hits else "nothing", "refused": False}
     monkeypatch.setattr(llm, "answer", fake_answer)
 
@@ -42,7 +42,7 @@ def test_requires_auth():
 def test_login_and_wrong_password():
     auth("login@example.com")
     assert client.post("/api/auth/login", json={"email": "login@example.com", "password": "secret123"}).status_code == 200
-    assert client.post("/api/auth/login", json={"email": "login@example.com", "password": "nope123"}).status_code == 401
+    assert client.post("/api/auth/login", json={"email": "login@example.com", "password": "nope12345"}).status_code == 401
 
 
 def test_upload_ask_delete_flow():
@@ -115,3 +115,63 @@ def test_rerank_mode_reorders_with_cross_encoder():
         assert counts == sorted(counts, reverse=True) and counts[0] > 0
     finally:
         rerank.set_model(None)
+
+
+def test_api_key_saved_encrypted_and_used(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(llm, "check_key", lambda key: None)
+    monkeypatch.setattr(llm, "answer", lambda q, hits, history=None, api_key=None: seen.setdefault("key", api_key) and {"answer": "ok [1]", "refused": False})
+    h = auth("key@example.com")
+    assert client.get("/api/me", headers=h).json()["has_api_key"] is False
+
+    key = "sk-ant-api03-" + "x" * 40 + "WXYZ"
+    r = client.put("/api/me/api-key", headers=h, json={"api_key": key})
+    assert r.status_code == 200 and r.json()["api_key_hint"].endswith("WXYZ")
+
+    from app import db
+    stored = db.get_user(db.user_for_token(h["Authorization"].split()[1]))["api_key_enc"]
+    assert key not in stored  # encrypted at rest
+
+    upload(h, "phone_bill.txt")
+    client.post("/api/ask", headers=h, json={"question": "How much is my phone bill?"})
+    assert seen["key"] == key  # the user's own key reaches Claude
+
+    assert client.delete("/api/me/api-key", headers=h).json()["has_api_key"] is False
+
+
+def test_ask_without_key_returns_sources_and_flag(monkeypatch):
+    def no_key(*a, **k):
+        raise llm.NoApiKey()
+    monkeypatch.setattr(llm, "answer", no_key)
+    h = auth("nokey@example.com")
+    upload(h, "irs_notice.txt")
+    body = client.post("/api/ask", headers=h, json={"question": "How much do I owe the IRS?"}).json()
+    assert body["needs_api_key"] is True and body["sources"]
+
+
+def test_photo_upload_uses_ocr(monkeypatch):
+    calls = {}
+
+    def fake_transcribe(filename, data, api_key):
+        calls["file"] = filename
+        return [(1, "SHIELDPLUS RECEIPT\n\nService call fee: $100 per claim. Roof leaks are not covered.")]
+
+    monkeypatch.setattr(ocr, "transcribe", fake_transcribe)
+    h = auth("photo@example.com")
+    r = client.post("/api/documents", headers=h, files={"file": ("receipt.jpg", b"\xff\xd8fakejpeg", "image/jpeg")})
+    assert r.status_code == 200, r.text
+    assert r.json()["ocr"] is True and calls["file"] == "receipt.jpg"
+    hits = client.post("/api/search", headers=h, json={"query": "roof leak"}).json()["results"]
+    assert hits and "Roof leaks" in hits[0]["text"]
+
+
+def test_scan_without_key_asks_for_key():
+    h = auth("scan@example.com")
+    r = client.post("/api/documents", headers=h, files={"file": ("scan.png", b"\x89PNGfake", "image/png")})
+    assert r.status_code == 422 and "API key" in r.json()["detail"]
+
+
+def test_ocr_page_parsing():
+    pages = ocr.parse_pages("=== PAGE 1 ===\nHello\n=== PAGE 2 ===\nWorld")
+    assert pages == [(1, "Hello"), (2, "World")]
+    assert ocr.needs_ocr([(1, ""), (2, "  ")]) and not ocr.needs_ocr([(1, "x" * 500)])

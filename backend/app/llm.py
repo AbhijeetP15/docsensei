@@ -5,6 +5,8 @@ If the excerpts don't contain the answer it says so instead of guessing.
 """
 from __future__ import annotations
 
+import os
+
 import anthropic
 
 from .config import CLAUDE_MODEL
@@ -21,14 +23,23 @@ Rules:
 - Point out deadlines, costs, and exclusions that matter to the question.
 - Keep it under 180 words unless the person asks for detail. This is information, not legal, medical or financial advice."""
 
-_client: anthropic.Anthropic | None = None
+class NoApiKey(Exception):
+    """The user hasn't saved a Claude API key yet."""
 
 
-def client() -> anthropic.Anthropic:
-    global _client
-    if _client is None:
-        _client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY or an `ant auth login` profile
-    return _client
+def client(api_key: str | None = None) -> anthropic.Anthropic:
+    """A client for this user's own key. Without one, fall back to the server's
+    ANTHROPIC_API_KEY if the operator set one (used by the eval script)."""
+    if api_key:
+        return anthropic.Anthropic(api_key=api_key)
+    if os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN"):
+        return anthropic.Anthropic()
+    raise NoApiKey()
+
+
+def check_key(api_key: str) -> None:
+    """Raise if Anthropic rejects the key. Looking up a model is free."""
+    client(api_key).models.retrieve(CLAUDE_MODEL)
 
 
 def format_context(hits: list[Hit]) -> str:
@@ -37,14 +48,14 @@ def format_context(hits: list[Hit]) -> str:
     )
 
 
-def answer(question: str, hits: list[Hit], history: list[dict] | None = None) -> dict:
+def answer(question: str, hits: list[Hit], history: list[dict] | None = None, api_key: str | None = None) -> dict:
     if not hits:
         return {"answer": "I couldn't find anything in your documents yet. Upload a document first.", "refused": False}
 
     user_turn = f"Excerpts from my documents:\n\n{format_context(hits)}\n\nQuestion: {question}"
     messages = [*(history or [])[-6:], {"role": "user", "content": user_turn}]
 
-    response = client().beta.messages.create(
+    response = client(api_key).beta.messages.create(
         model=CLAUDE_MODEL,
         max_tokens=4000,
         system=SYSTEM,

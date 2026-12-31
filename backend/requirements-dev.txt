@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8
+httpx>=0.27
+fastembed>=0.7  # optional cross-encoder reranker (mode=rerank) used by the eval
