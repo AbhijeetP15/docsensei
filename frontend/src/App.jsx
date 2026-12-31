@@ -9,6 +9,9 @@ const TYPE_LABELS = {
   loan: 'Loan',
   employment: 'Employment',
   government: 'Government letter',
+  warranty: 'Warranty',
+  utility_bill: 'Phone or utility bill',
+  credit_card: 'Credit card',
   other: 'Other',
 }
 

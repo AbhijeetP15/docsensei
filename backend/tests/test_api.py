@@ -94,3 +94,24 @@ def test_doc_type_guess():
     assert guess_doc_type((SAMPLES / "irs_notice.txt").read_text()) == "government"
     assert guess_doc_type((SAMPLES / "auto_loan_agreement.txt").read_text()) == "loan"
     assert guess_doc_type((SAMPLES / "job_offer_letter.txt").read_text()) == "employment"
+
+
+def test_rerank_mode_reorders_with_cross_encoder():
+    from app import rerank
+
+    class FakeCrossEncoder:  # scores a chunk higher the more it mentions "flood"
+        def rerank(self, query, documents):
+            return [d.lower().count("flood") for d in documents]
+
+    rerank.set_model(FakeCrossEncoder())
+    try:
+        h = auth("rerank@example.com")
+        upload(h, "renters_insurance_policy.txt")
+        upload(h, "auto_insurance_policy.txt")
+        r = client.post("/api/search", headers=h, json={"query": "is flood covered", "mode": "rerank", "k": 3})
+        results = r.json()["results"]
+        assert r.status_code == 200 and len(results) == 3
+        counts = [s["text"].lower().count("flood") for s in results]
+        assert counts == sorted(counts, reverse=True) and counts[0] > 0
+    finally:
+        rerank.set_model(None)

@@ -67,3 +67,84 @@
 {"q": "Can I get more time to respond to the IRS?", "doc": "irs_notice.txt", "evidence": "30-day extension", "answer": "Yes, a 30-day extension by phone; interest keeps accruing"}
 {"q": "Can the IRS penalty be removed?", "doc": "irs_notice.txt", "evidence": "reasonable cause and that you acted in good faith", "answer": "Yes, if you show reasonable cause and good faith"}
 {"q": "What income did I forget to report?", "doc": "irs_notice.txt", "evidence": "You did not report this transaction", "answer": "A brokerage sale ($14,200 proceeds) and $500 of bank interest"}
+{"q": "What's my collision deductible on the car insurance?", "doc": "auto_insurance_policy.txt", "evidence": "less a $1,000 deductible", "answer": "$1,000"}
+{"q": "What is the comprehensive deductible for my car?", "doc": "auto_insurance_policy.txt", "evidence": "less a $250 deductible", "answer": "$250"}
+{"q": "How much does my auto insurance cost?", "doc": "auto_insurance_policy.txt", "evidence": "Six-Month Premium: $642.00", "answer": "$642 for six months"}
+{"q": "When does my car insurance renew?", "doc": "auto_insurance_policy.txt", "evidence": "May 1, 2026 to November 1, 2026", "answer": "November 1, 2026"}
+{"q": "Am I covered if I drive for Uber?", "doc": "auto_insurance_policy.txt", "evidence": "rideshare or delivery apps", "answer": "No, the rideshare endorsement isn't attached"}
+{"q": "If someone breaks into my car and steals my laptop, does auto insurance pay?", "doc": "auto_insurance_policy.txt", "evidence": "loss to personal belongings inside the vehicle", "answer": "No, belongings may be covered by renters insurance"}
+{"q": "Does my car policy pay for a rental car while mine is in the shop?", "doc": "auto_insurance_policy.txt", "evidence": "$40 per day, up to 30 days", "answer": "Yes, $40 a day up to 30 days"}
+{"q": "Is hail damage to my car covered?", "doc": "auto_insurance_policy.txt", "evidence": "hail, water or flood", "answer": "Yes, under comprehensive"}
+{"q": "What are my bodily injury liability limits?", "doc": "auto_insurance_policy.txt", "evidence": "$50,000 each person / $100,000 each accident", "answer": "$50,000 per person / $100,000 per accident"}
+{"q": "Do I pay a deductible to fix a chipped windshield?", "doc": "auto_insurance_policy.txt", "evidence": "comprehensive deductible is waived", "answer": "No, it's waived if the glass is repaired"}
+{"q": "How soon do I have to report a car accident to the insurer?", "doc": "auto_insurance_policy.txt", "evidence": "within 30 days", "answer": "Within 30 days"}
+{"q": "Can my friend drive my car and still be covered?", "doc": "auto_insurance_policy.txt", "evidence": "Any licensed driver using your covered auto with your permission", "answer": "Yes, any licensed driver with permission"}
+{"q": "What discounts am I getting on car insurance?", "doc": "auto_insurance_policy.txt", "evidence": "Multi-policy discount", "answer": "8% multi-policy, 12% safe driver, $30 paperless/autopay"}
+{"q": "How many roadside assistance calls do I get?", "doc": "auto_insurance_policy.txt", "evidence": "up to 4 service calls", "answer": "Up to 4 per policy period"}
+{"q": "How much is the service call fee for my home warranty?", "doc": "home_warranty_contract.txt", "evidence": "Service Call Fee: $100 per claim", "answer": "$100 per claim"}
+{"q": "When does my warranty coverage actually start?", "doc": "home_warranty_contract.txt", "evidence": "30-day waiting period", "answer": "July 31, 2026, after a 30-day waiting period"}
+{"q": "Which appliances are covered by the warranty?", "doc": "home_warranty_contract.txt", "evidence": "Refrigerator, dishwasher, oven and range", "answer": "Fridge, dishwasher, oven/range, microwave, washer, dryer, disposal, one window AC"}
+{"q": "What's the most the warranty will pay to fix my dishwasher?", "doc": "home_warranty_contract.txt", "evidence": "maximum ShieldPlus will pay per covered item is $2,000", "answer": "$2,000 per item"}
+{"q": "How long do I have to file a warranty claim after something breaks?", "doc": "home_warranty_contract.txt", "evidence": "within 14 days of discovering", "answer": "14 days"}
+{"q": "Can I hire my own repair person and get reimbursed by the warranty?", "doc": "home_warranty_contract.txt", "evidence": "unauthorized repairs will not be reimbursed", "answer": "No, not without written authorization"}
+{"q": "Is my fridge's ice maker covered?", "doc": "home_warranty_contract.txt", "evidence": "Ice makers and water dispensers", "answer": "No, the Refrigerator Plus add-on wasn't purchased"}
+{"q": "Will the home warranty pay for food that spoiled when the fridge died?", "doc": "home_warranty_contract.txt", "evidence": "Food spoilage is not covered", "answer": "No"}
+{"q": "How much does the home warranty cost per month?", "doc": "home_warranty_contract.txt", "evidence": "$39.99 per month", "answer": "$39.99"}
+{"q": "What happens if I cancel the warranty after a few months?", "doc": "home_warranty_contract.txt", "evidence": "prorated refund less a $50 administrative fee", "answer": "Prorated refund minus a $50 fee and claims paid"}
+{"q": "Does the home warranty renew on its own?", "doc": "home_warranty_contract.txt", "evidence": "automatically renews for successive 12-month terms", "answer": "Yes, every 12 months unless cancelled"}
+{"q": "Will a replacement appliance be the same brand?", "doc": "home_warranty_contract.txt", "evidence": "not necessarily the same brand", "answer": "Not necessarily; similar features and capacity"}
+{"q": "How much is my phone bill this month?", "doc": "phone_bill.txt", "evidence": "Total Amount Due: $112.47", "answer": "$112.47"}
+{"q": "When is my phone bill due?", "doc": "phone_bill.txt", "evidence": "Due Date: December 1, 2026", "answer": "December 1, 2026"}
+{"q": "Why did my phone plan price go up?", "doc": "phone_bill.txt", "evidence": "loyalty credit ended", "answer": "The $10 loyalty credit ended, so the plan went from $60 to $70"}
+{"q": "How much do I still owe on my phone?", "doc": "phone_bill.txt", "evidence": "Remaining device balance: $595.76", "answer": "$595.76"}
+{"q": "What's the deductible if I crack my phone screen?", "doc": "phone_bill.txt", "evidence": "cracked screen repair: $29", "answer": "$29"}
+{"q": "How much data did I use this month?", "doc": "phone_bill.txt", "evidence": "Data used: 38.4 GB", "answer": "38.4 GB"}
+{"q": "How much hotspot data do I get?", "doc": "phone_bill.txt", "evidence": "15 GB per month at high speed", "answer": "15 GB a month"}
+{"q": "What's the late fee on my wireless bill?", "doc": "phone_bill.txt", "evidence": "late fee of $7 or 1.5%", "answer": "$7 or 1.5%, whichever is greater"}
+{"q": "How can I save money on my phone bill?", "doc": "phone_bill.txt", "evidence": "$5 off per line per month", "answer": "AutoPay with paperless billing: $5 off per line"}
+{"q": "Are there any upcoming fee increases on my wireless account?", "doc": "phone_bill.txt", "evidence": "will increase from $3.49 to $3.99", "answer": "Yes, the admin charge goes from $3.49 to $3.99 in January 2027"}
+{"q": "Is there an early termination fee if I switch carriers?", "doc": "phone_bill.txt", "evidence": "no early termination fee", "answer": "No, but the remaining device balance becomes due"}
+{"q": "What happens if I don't pay my phone bill for over a month?", "doc": "phone_bill.txt", "evidence": "more than 30 days past due", "answer": "Service may be suspended; $35 reconnection fee"}
+{"q": "What is my credit card's interest rate after the intro period?", "doc": "credit_card_agreement.txt", "evidence": "Your APR after the intro period will be 24.99%", "answer": "24.99%"}
+{"q": "How long is the 0% intro APR on my credit card?", "doc": "credit_card_agreement.txt", "evidence": "first 15 months", "answer": "15 months from account opening"}
+{"q": "Does my credit card have an annual fee?", "doc": "credit_card_agreement.txt", "evidence": "Annual Fee: None", "answer": "No"}
+{"q": "Will I pay extra using my card abroad?", "doc": "credit_card_agreement.txt", "evidence": "Foreign Transaction Fee: 3%", "answer": "Yes, a 3% foreign transaction fee"}
+{"q": "How much cash back do I get on groceries?", "doc": "credit_card_agreement.txt", "evidence": "3% cash back on groceries and gas", "answer": "3% up to $1,500 a quarter, then 1%"}
+{"q": "What's my credit limit?", "doc": "credit_card_agreement.txt", "evidence": "Credit limit: $6,500", "answer": "$6,500"}
+{"q": "What does it cost to take a cash advance on my card?", "doc": "credit_card_agreement.txt", "evidence": "Cash Advance Fee: Either $10 or 5%", "answer": "$10 or 5% fee, plus 29.99% APR with no grace period"}
+{"q": "What's the minimum payment on my credit card?", "doc": "credit_card_agreement.txt", "evidence": "greater of $35 or 1%", "answer": "The greater of $35 or 1% plus interest and fees"}
+{"q": "Can my card's interest rate go up if I pay late?", "doc": "credit_card_agreement.txt", "evidence": "Penalty APR: Up to 29.99%", "answer": "Yes, penalty APR up to 29.99% until six on-time payments"}
+{"q": "Do my cash back rewards expire?", "doc": "credit_card_agreement.txt", "evidence": "Cash back does not expire", "answer": "No, while the account is open; forfeited if closed"}
+{"q": "How much is the balance transfer fee?", "doc": "credit_card_agreement.txt", "evidence": "Either $5 or 3% of the amount of each transfer", "answer": "$5 or 3%, whichever is greater"}
+{"q": "When does a late credit card payment hurt my credit score?", "doc": "credit_card_agreement.txt", "evidence": "30 or more days past due", "answer": "Once it's 30+ days past due"}
+{"q": "How do I dispute a wrong charge on my credit card statement?", "doc": "credit_card_agreement.txt", "evidence": "write to us within 60 days", "answer": "Write within 60 days to PO Box 9011, Wilmington, DE"}
+{"q": "How much notice will the bank give before raising my rates?", "doc": "credit_card_agreement.txt", "evidence": "at least 45 days advance notice", "answer": "At least 45 days"}
+{"q": "Who is the named insured on my renters policy?", "doc": "renters_insurance_policy.txt", "evidence": "Named Insured: Jordan Avery", "answer": "Jordan Avery"}
+{"q": "Is my stuff covered when it's in my car or on vacation?", "doc": "renters_insurance_policy.txt", "evidence": "anywhere in the world", "answer": "Yes, personal property is covered anywhere in the world"}
+{"q": "How much cash is covered if it's stolen from my apartment?", "doc": "renters_insurance_policy.txt", "evidence": "$200 on money", "answer": "$200"}
+{"q": "Does renters insurance cover guests who get hurt at my place?", "doc": "renters_insurance_policy.txt", "evidence": "Medical Payments to Others: $1,000", "answer": "Yes, medical payments up to $1,000 per person"}
+{"q": "If my pipes freeze and burst, am I covered?", "doc": "renters_insurance_policy.txt", "evidence": "freezing of a plumbing system", "answer": "Yes, freezing of plumbing is a covered peril"}
+{"q": "How long until the insurer pays after we agree on a claim?", "doc": "renters_insurance_policy.txt", "evidence": "within 30 days after we reach agreement", "answer": "Within 30 days"}
+{"q": "Is mold covered?", "doc": "renters_insurance_policy.txt", "evidence": "Mold, fungus or wet rot", "answer": "No, unless hidden in walls from a covered water discharge"}
+{"q": "What is the policy number for my renters insurance?", "doc": "renters_insurance_policy.txt", "evidence": "HG-4471-2209", "answer": "HG-4471-2209"}
+{"q": "When does my lease end?", "doc": "apartment_lease.txt", "evidence": "ends on February 28, 2027", "answer": "February 28, 2027"}
+{"q": "Is there a fee if my rent check bounces?", "doc": "apartment_lease.txt", "evidence": "returned payment fee of $35", "answer": "$35"}
+{"q": "Can I paint my bedroom?", "doc": "apartment_lease.txt", "evidence": "may not paint", "answer": "Not without written consent"}
+{"q": "Which parking spot is mine?", "doc": "apartment_lease.txt", "evidence": "number 22", "answer": "Space 22"}
+{"q": "What happens if I lose a key fob?", "doc": "apartment_lease.txt", "evidence": "$75 applies for each unreturned key fob", "answer": "$75 per fob"}
+{"q": "How much is the amenity fee?", "doc": "apartment_lease.txt", "evidence": "flat monthly fee of $25", "answer": "$25 a month"}
+{"q": "Can I pay rent in cash?", "doc": "apartment_lease.txt", "evidence": "Cash is not accepted", "answer": "No"}
+{"q": "Who was the doctor at my ER visit?", "doc": "medical_bill_eob.txt", "evidence": "Dr. Lena Ortiz", "answer": "Dr. Lena Ortiz"}
+{"q": "Was my hospital in network?", "doc": "medical_bill_eob.txt", "evidence": "Network Status: In-network", "answer": "Yes"}
+{"q": "What was my ER copay?", "doc": "medical_bill_eob.txt", "evidence": "Emergency room copay: $50.00", "answer": "$50"}
+{"q": "Can I pay the hospital with my HSA card?", "doc": "medical_bill_eob.txt", "evidence": "HSA and FSA cards", "answer": "Yes"}
+{"q": "What was the network discount on my hospital bill?", "doc": "medical_bill_eob.txt", "evidence": "Contractual Adjustment (network discount): $1,402.60", "answer": "$1,402.60"}
+{"q": "What car did I buy?", "doc": "auto_loan_agreement.txt", "evidence": "2023 Honda Civic EX", "answer": "A used 2023 Honda Civic EX"}
+{"q": "How much was my down payment on the car?", "doc": "auto_loan_agreement.txt", "evidence": "down payment of $3,000.00", "answer": "$3,000"}
+{"q": "When is my first car payment due?", "doc": "auto_loan_agreement.txt", "evidence": "beginning June 1, 2026", "answer": "June 1, 2026"}
+{"q": "Who holds the title to my car?", "doc": "auto_loan_agreement.txt", "evidence": "will hold the title until the loan is paid", "answer": "The lender, until the loan is paid off"}
+{"q": "When will I get my signing bonus?", "doc": "job_offer_letter.txt", "evidence": "payable within 30 days of your start date", "answer": "Paid within 30 days of starting"}
+{"q": "What's my bonus target?", "doc": "job_offer_letter.txt", "evidence": "target of 10% of your base salary", "answer": "10% of base salary"}
+{"q": "Who will be my manager?", "doc": "job_offer_letter.txt", "evidence": "Priya Raman", "answer": "Priya Raman"}
+{"q": "Is relocation included in the offer?", "doc": "job_offer_letter.txt", "evidence": "does not include relocation", "answer": "No"}
+{"q": "Who sent the IRS notice and what form number is it?", "doc": "irs_notice.txt", "evidence": "NOTICE CP2000", "answer": "The IRS, Notice CP2000"}

@@ -33,7 +33,7 @@ app.add_middleware(
 db.init()
 store = Store()
 
-Mode = Literal["vector", "bm25", "hybrid"]
+Mode = Literal["vector", "bm25", "hybrid", "rerank"]
 
 
 def current_user(authorization: str = Header(default="")) -> int:

@@ -23,6 +23,9 @@ DOC_TYPES: dict[str, list[str]] = {
     "loan": ["borrower", "lender", "apr", "principal", "amortization", "promissory", "loan"],
     "employment": ["employee", "employer", "salary", "non-compete", "at-will", "vesting", "offer"],
     "government": ["internal revenue", "irs", "department of", "notice", "uscis", "dmv", "taxpayer"],
+    "warranty": ["warranty", "service call fee", "covered items", "contract holder", "waiting period"],
+    "utility_bill": ["statement", "data used", "plan charges", "billing period", "wireless", "kwh", "autopay"],
+    "credit_card": ["cardmember", "apr", "cash advance", "balance transfer", "minimum payment", "credit limit"],
 }
 
 

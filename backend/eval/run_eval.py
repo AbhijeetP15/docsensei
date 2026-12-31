@@ -29,7 +29,7 @@ from app.ingest import chunk_pages, extract_pages, guess_doc_type  # noqa: E402
 from app.retrieval import Store  # noqa: E402
 
 USER = 1
-MODES = ["vector", "bm25", "hybrid"]
+MODES = ["vector", "bm25", "hybrid", "rerank"]
 
 
 def norm(s: str) -> str:
@@ -54,8 +54,13 @@ def pct(values: list[float], p: float) -> float:
 
 
 def retrieval_eval(store: Store, questions: list[dict], k: int) -> dict:
+    from app import rerank
+
     report = {}
     for mode in MODES:
+        if mode == "rerank" and rerank.load() is None:
+            print(f"Skipping rerank: cross-encoder unavailable ({(rerank.last_error() or '')[:120]})\n")
+            continue
         store.search(USER, "warm up", k, mode)  # load the embedding model before timing
         hit1 = hitk = rr = prec = 0.0
         lat = []
@@ -127,7 +132,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("-k", type=int, default=5)
     ap.add_argument("--answers", action="store_true", help="also run Claude answer accuracy (uses API credits)")
-    ap.add_argument("--mode", default="hybrid", choices=MODES)
+    ap.add_argument("--mode", default="hybrid", choices=MODES, help="retrieval mode for --answers")
     ap.add_argument("--out", default=str(ROOT / "results.json"))
     args = ap.parse_args()
 
@@ -141,10 +146,12 @@ def main() -> None:
     for mode, r in report["retrieval"].items():
         vals = list(r.values())
         print(f"{mode:8} {vals[0]:6.3f} {vals[1]:6.3f} {vals[2]:6.3f} {vals[3]:7.3f} {vals[4]:7.1f} {vals[5]:7.1f}")
-    v, h = report["retrieval"]["vector"], report["retrieval"]["hybrid"]
-    if v["MRR"]:
-        print(f"\nHybrid vs vector: MRR {100 * (h['MRR'] - v['MRR']) / v['MRR']:+.1f}%, "
-              f"hit@1 {100 * (h['hit@1'] - v['hit@1']) / max(v['hit@1'], 1e-9):+.1f}%")
+    v = report["retrieval"]["vector"]
+    for name in ("hybrid", "rerank"):
+        h = report["retrieval"].get(name)
+        if h and v["MRR"]:
+            print(f"{name} vs vector: MRR {100 * (h['MRR'] - v['MRR']) / v['MRR']:+.1f}%, "
+                  f"hit@1 {100 * (h['hit@1'] - v['hit@1']) / max(v['hit@1'], 1e-9):+.1f}%")
 
     if args.answers:
         print("\nAnswer accuracy:")

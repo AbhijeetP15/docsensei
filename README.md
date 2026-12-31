@@ -20,6 +20,7 @@ question ─► hybrid retrieval: ChromaDB vector search + BM25 keyword search, 
 | Keyword search | rank-bm25 | Catches exact terms like "$500", "CP2000", "deductible" that embeddings blur |
 | LLM | Claude (`claude-opus-5-5`, effort `low`) | Grounded answers with citations; server-side refusal fallback enabled |
 | Accounts | SQLite + PBKDF2 password hashes + bearer tokens | Every chunk is tagged with `user_id`, so users never see each other's docs |
+| Reranker (optional) | fastembed cross-encoder | Reads question and chunk together for a sharper final ordering |
 | UI | React + Vite | Upload, document list, chat, citation chips that open the source passage |
 
 ## Run it
@@ -44,22 +45,22 @@ The first upload downloads the 80 MB embedding model once (to `~/.cache/chroma`)
 
 ```bash
 cd backend
-pytest -q                          # 7 API tests, Claude mocked
+pytest -q                          # 8 API tests, Claude mocked
 python -m eval.run_eval            # retrieval eval, free and offline
 python -m eval.run_eval --answers  # + answer accuracy graded by Claude (uses API credits)
 ```
 
-The eval set is `eval/questions.jsonl`: 69 questions over 6 sample documents in `eval/sample_docs/`, each labelled with the document and an evidence string that must appear in a retrieved chunk.
+The eval set is `eval/questions.jsonl`: **150 questions over 10 sample documents** in `eval/sample_docs/` (renters and auto insurance, lease, medical bill, car loan, offer letter, IRS notice, home warranty, phone bill, credit card). Each question is labelled with its document and an evidence string that must appear in a retrieved chunk. The two insurance policies and the loan/credit card pair are deliberately similar, so retrieval has to tell look-alike documents apart.
 
-Current retrieval results (k=5, 45 chunks):
+Current retrieval results (k=5, 69 chunks):
 
 | mode | hit@1 | hit@5 | MRR | retrieval p95 |
 |---|---|---|---|---|
-| vector only | 0.739 | 0.942 | 0.824 | ~170 ms |
-| BM25 only | 0.609 | 0.884 | 0.714 | <1 ms |
-| **hybrid (RRF)** | **0.812** | **0.957** | **0.870** | ~220 ms |
+| vector only (baseline) | 0.640 | 0.947 | 0.766 | ~170 ms |
+| BM25 only | 0.560 | 0.827 | 0.670 | <1 ms |
+| **hybrid (RRF)** | **0.733** | **0.940** | **0.823** | ~165 ms |
 
-Hybrid beats vector-only by +9.9% hit@1 and +5.6% MRR on this set.
+Hybrid beats vector-only by **+14.5% hit@1** and **+7.4% MRR**. The `rerank` mode (hybrid top 20 re-scored by a `ms-marco-MiniLM-L-6-v2` cross-encoder) is included and the eval measures it automatically when the model can be downloaded from Hugging Face.
 
 ## API
 
@@ -69,15 +70,14 @@ Hybrid beats vector-only by +9.9% hit@1 and +5.6% MRR on this set.
 | GET | `/api/documents` | |
 | POST | `/api/documents` | multipart `file`, optional `doc_type` |
 | DELETE | `/api/documents/{id}` | |
-| POST | `/api/search` | `{query, mode: vector\|bm25\|hybrid, k, doc_ids?, doc_type?}` |
+| POST | `/api/search` | `{query, mode: vector\|bm25\|hybrid\|rerank, k, doc_ids?, doc_type?}` |
 | POST | `/api/ask` | `{question, mode?, k?, doc_ids?, doc_type?, history?}` → `{answer, sources[], timing_ms}` |
 
 Send `Authorization: Bearer <token>` on everything except auth.
 
 ## Roadmap
 
-- Cross-encoder reranking on the fused top 20
 - OCR for scanned PDFs and phone photos
-- Grow the eval set to 150 questions across more document types
+- Measure answer accuracy end to end with `--answers`
 - Per-type extraction (deadlines, costs, exclusions) as structured cards
 - Streaming answers

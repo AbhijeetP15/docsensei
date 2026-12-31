@@ -4,6 +4,7 @@ Three retrieval modes, so the eval can compare them:
   - "vector": ChromaDB cosine similarity on local MiniLM embeddings
   - "bm25":   keyword ranking (good at exact terms like "deductible" or "$500")
   - "hybrid": both lists fused with Reciprocal Rank Fusion (the default)
+  - "rerank": hybrid top 20, re-scored by a cross-encoder (see rerank.py)
 
 Every query is filtered by user_id, so one user never sees another's chunks.
 """
@@ -139,5 +140,9 @@ class Store:
         return out
 
     def search(self, user_id: int, query: str, k: int, mode: str = "hybrid", doc_ids=None, doc_type=None) -> list[Hit]:
+        if mode == "rerank":  # hybrid candidate pool, then cross-encoder picks the top k
+            from . import rerank
+
+            return rerank.rerank(query, self.hybrid(user_id, query, max(k * 4, 20), doc_ids, doc_type), k)
         fn = {"vector": self.vector, "bm25": self.bm25, "hybrid": self.hybrid}[mode]
         return fn(user_id, query, k, doc_ids, doc_type)
