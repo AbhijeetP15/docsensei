@@ -67,3 +67,5 @@ button.small { padding: 0.3rem 0.7rem; font-size: 0.85rem; margin-top: 0.4rem; }
 .banner { background: #fff6e0; border-bottom: 1px solid #f0dfae; padding: 0.55rem clamp(1rem, 5vw, 4rem); font-size: 0.9rem; }
 .foot { margin-top: auto; display: grid; gap: 0.15rem; justify-items: start; }
 .foot small { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.demo { font-size: 0.82rem; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 0.6rem 0.75rem; margin: 0.25rem 0 0; }
+.demo-banner { background: var(--accent-soft); border-bottom-color: #cfe0d9; }

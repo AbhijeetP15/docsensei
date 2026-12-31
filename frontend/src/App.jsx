@@ -22,7 +22,21 @@ const SUGGESTIONS = [
   'List every deadline in my documents.',
 ]
 
+const DEMO_NOTE =
+  'This is a free demo. Accounts and documents are wiped whenever the server restarts, and it naps when idle (first load can take a minute). Avoid uploading anything sensitive.'
+
+function useDemo() {
+  const [demo, setDemo] = useState(false)
+  useEffect(() => {
+    api('/config')
+      .then((c) => setDemo(Boolean(c.demo)))
+      .catch(() => {})
+  }, [])
+  return demo
+}
+
 function Login({ onDone }) {
+  const demo = useDemo()
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -58,6 +72,7 @@ function Login({ onDone }) {
         />
         {error && <p className="error">{error}</p>}
         <button type="submit">{mode === 'login' ? 'Sign in' : 'Create account'}</button>
+        {demo && <p className="demo">{DEMO_NOTE}</p>}
         <button type="button" className="link" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
           {mode === 'login' ? 'New here? Create an account' : 'Have an account? Sign in'}
         </button>
@@ -285,6 +300,7 @@ function Message({ msg, onSettings }) {
 }
 
 function Chat({ docs, selected, me, onSettings }) {
+  const demo = useDemo()
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -330,6 +346,7 @@ function Chat({ docs, selected, me, onSettings }) {
           </button>
         </div>
       )}
+      {demo && <div className="banner demo-banner">Free demo: data resets when the server restarts.</div>}
       <div className="thread">
         {messages.length === 0 && (
           <div className="empty">

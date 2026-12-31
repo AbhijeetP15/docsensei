@@ -1,14 +1,19 @@
 # One-click deploy on Render: New > Blueprint > pick this repo.
+# Free plan: $0, sleeps after 15 min idle (about a minute to wake), and has no
+# persistent disk, so accounts and documents reset on every restart or redeploy.
+# For permanent storage, switch to plan: starter and uncomment the disk block.
 services:
   - type: web
     name: docsensei
     runtime: docker
-    plan: starter          # a persistent disk needs a paid plan
+    plan: free
     healthCheckPath: /api/health
     envVars:
       - key: DOCSENSEI_SECRET_KEY
         generateValue: true  # encrypts users' saved API keys
-    disk:
-      name: docsensei-data
-      mountPath: /data       # SQLite, ChromaDB and uploads live here
-      sizeGB: 1
+      - key: DOCSENSEI_DEMO
+        value: "1"           # shows a "demo data resets" note in the app
+    # disk:
+    #   name: docsensei-data
+    #   mountPath: /data
+    #   sizeGB: 1

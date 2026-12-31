@@ -96,6 +96,12 @@ def health():
     return {"ok": True}
 
 
+@app.get("/api/config")
+def config():
+    # DOCSENSEI_DEMO=1 on hosts without a persistent disk (e.g. Render free plan)
+    return {"demo": os.getenv("DOCSENSEI_DEMO", "") not in ("", "0", "false")}
+
+
 # ---------- accounts ----------
 @app.post("/api/auth/register")
 def register(body: Credentials):

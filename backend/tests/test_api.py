@@ -175,3 +175,10 @@ def test_ocr_page_parsing():
     pages = ocr.parse_pages("=== PAGE 1 ===\nHello\n=== PAGE 2 ===\nWorld")
     assert pages == [(1, "Hello"), (2, "World")]
     assert ocr.needs_ocr([(1, ""), (2, "  ")]) and not ocr.needs_ocr([(1, "x" * 500)])
+
+
+def test_demo_flag(monkeypatch):
+    monkeypatch.setenv("DOCSENSEI_DEMO", "1")
+    assert client.get("/api/config").json() == {"demo": True}
+    monkeypatch.setenv("DOCSENSEI_DEMO", "0")
+    assert client.get("/api/config").json() == {"demo": False}

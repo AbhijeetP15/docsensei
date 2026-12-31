@@ -28,17 +28,19 @@ question ─► hybrid retrieval: ChromaDB vector search + BM25 keyword search, 
 | Reranker (optional) | fastembed cross-encoder | Reads question and chunk together for a sharper final ordering |
 | UI | React + Vite | Upload, document list, chat, citation chips that open the source passage |
 
-## Deploy it (so anyone can sign up)
+## Deploy it free (so anyone can sign up)
 
-The repo ships a `Dockerfile` (builds the React app and serves it from FastAPI on one port) and a `render.yaml`.
+The repo ships a `Dockerfile` (builds the React app and serves it from FastAPI on one port) and a `render.yaml` set to Render's **free** plan.
 
 1. On [Render](https://render.com), choose **New > Blueprint** and pick this repo.
-2. Render builds the image, generates `DOCSENSEI_SECRET_KEY`, and mounts a 1 GB disk at `/data` for the database, vectors and uploads. (A persistent disk needs Render's Starter plan, about $7/month.)
+2. Render builds the image and generates `DOCSENSEI_SECRET_KEY`. Nothing to pay.
 3. Open the URL Render gives you, create an account, add your Claude API key in Settings, and upload a document.
 
-Any Docker host works the same way: `docker build -t docsensei . && docker run -p 8000:8000 -v docsensei-data:/data -e DOCSENSEI_SECRET_KEY=<long random string> docsensei`.
+Free plan trade-offs: the app sleeps after 15 minutes without visitors (the next visit takes about a minute), and there is no persistent disk, so **accounts and documents reset on every restart or redeploy**. The app shows a "free demo" note while `DOCSENSEI_DEMO=1`. It fits comfortably in the free plan's 512 MB (about 190 MB with 10 documents indexed, tested with Docker limited to 512 MB and 0.1 CPU).
 
-Keep `DOCSENSEI_SECRET_KEY` stable: it encrypts users' saved API keys, and changing it means they must re-enter them.
+To keep data permanently, change `plan: free` to `plan: starter` (about $7/month), uncomment the `disk` block in `render.yaml`, and remove `DOCSENSEI_DEMO`.
+
+Any Docker host works the same way: `docker build -t docsensei . && docker run -p 8000:8000 -v docsensei-data:/data -e DOCSENSEI_SECRET_KEY=<long random string> docsensei`.
 
 ## Run it locally (for development)
 
@@ -61,7 +63,7 @@ Sign up in the browser and add your API key in Settings. The first upload downlo
 
 ```bash
 cd backend
-pytest -q                          # 13 API tests, Claude mocked
+pytest -q                          # 14 API tests, Claude mocked
 python -m eval.run_eval            # retrieval eval, free and offline
 ANTHROPIC_API_KEY=sk-ant-... python -m eval.run_eval --answers  # + answer accuracy graded by Claude
 ```
