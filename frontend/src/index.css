@@ -1,18 +1,23 @@
-:root {
-  --bg: #f6f5f1;
-  --panel: #ffffff;
-  --ink: #1d1f23;
-  --muted: #6b6f76;
-  --line: #e4e2dc;
-  --accent: #2f5d50;
-  --accent-soft: #e5efeb;
-  --danger: #b3261e;
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color: var(--ink);
-  background: var(--bg);
-  font-size: 15px;
-  line-height: 1.5;
+/* Fonts are self-hosted and open licensed (see public/fonts/OFL-*.txt). */
+@font-face{font-family:Anybody;src:url(/fonts/anybody-latin.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:Anybody;src:url(/fonts/anybody-latin-ext.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"Instrument Sans";src:url(/fonts/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Instrument Sans";src:url(/fonts/instrument-sans-latin-ext.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+
+:root{
+  --paper:#f4efe6; --sheet:#fffdf8; --ink:#1b1f3b; --ink-soft:#4a4f6e; --muted:#6c6f86;
+  --mark:#ffe14d; --stamp:#d9432a; --rule:rgba(27,31,59,.16);
+  --display:Anybody,"Arial Narrow",sans-serif;
+  --gutter:clamp(16px,3.5vw,48px);
+  --spring:cubic-bezier(.2,.9,.3,1.3);
 }
-* { box-sizing: border-box; }
-body { margin: 0; }
-button, input, select { font: inherit; color: inherit; }
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16.5px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+h1,h2,h3{font-family:var(--display);line-height:1;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+:focus-visible{outline:3px solid #2747c4;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

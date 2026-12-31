@@ -26,7 +26,7 @@ question ─► hybrid retrieval: ChromaDB vector search + BM25 keyword search, 
 | Bring your own key | Each user's Claude API key, Fernet-encrypted at rest | The site costs the operator nothing per question; users pay Anthropic directly |
 | OCR | Claude vision on scanned PDFs and photos (user's key) | No Tesseract to install; handles tables, stamps and phone photos |
 | Reranker (optional) | fastembed cross-encoder | Reads question and chunk together for a sharper final ordering |
-| UI | React + Vite | Upload, document list, chat, citation chips that open the source passage |
+| UI | React + Vite, self-hosted Anybody + Instrument Sans fonts | Documents as colour-coded folders, drag-and-drop anywhere, cited folders lift after each answer, citations open the passage as a sheet of paper with key words highlighted |
 
 ## Deploy it free (so anyone can sign up)
 

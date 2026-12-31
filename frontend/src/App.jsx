@@ -1,29 +1,31 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, getToken, setToken } from './api'
 import './App.css'
 
-const TYPE_LABELS = {
-  insurance: 'Insurance',
-  lease: 'Lease',
-  medical_bill: 'Medical bill',
-  loan: 'Loan',
-  employment: 'Employment',
-  government: 'Government letter',
-  warranty: 'Warranty',
-  utility_bill: 'Phone or utility bill',
-  credit_card: 'Credit card',
-  other: 'Other',
+// Each document type gets a folder colour and a short tab label.
+const TYPES = {
+  insurance: { label: 'Insurance', tab: 'INS', color: '#2f6fdb' },
+  lease: { label: 'Lease', tab: 'LEASE', color: '#2c8a5a' },
+  medical_bill: { label: 'Medical bill', tab: 'MED', color: '#d9432a' },
+  loan: { label: 'Loan', tab: 'LOAN', color: '#7a4fd1' },
+  employment: { label: 'Employment', tab: 'JOB', color: '#c27c0e' },
+  government: { label: 'Government letter', tab: 'GOV', color: '#1b1f3b' },
+  warranty: { label: 'Warranty', tab: 'WRNTY', color: '#0e8a8a' },
+  utility_bill: { label: 'Phone or utility bill', tab: 'BILL', color: '#c2417a' },
+  credit_card: { label: 'Credit card', tab: 'CARD', color: '#5a6b14' },
+  other: { label: 'Other', tab: 'DOC', color: '#6c6f86' },
 }
+const typeOf = (t) => TYPES[t] ?? TYPES.other
 
 const SUGGESTIONS = [
   'What is my deductible?',
-  'When is my next payment due and how much is it?',
-  'What happens if I pay late?',
   'List every deadline in my documents.',
+  'What happens if I pay late?',
+  'What is not covered?',
 ]
 
 const DEMO_NOTE =
-  'This is a free demo. Accounts and documents are wiped whenever the server restarts, and it naps when idle (first load can take a minute). Avoid uploading anything sensitive.'
+  'This is a free demo. Accounts and documents are wiped whenever the server restarts, and it naps when idle, so the first load can take a minute. Please don’t upload anything sensitive.'
 
 function useDemo() {
   const [demo, setDemo] = useState(false)
@@ -35,56 +37,124 @@ function useDemo() {
   return demo
 }
 
+// Tilt an element toward the pointer, like picking up a sheet of paper.
+function useTilt(max = 6) {
+  const ref = useRef(null)
+  const onPointerMove = useCallback(
+    (e) => {
+      const el = ref.current
+      if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const r = el.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width - 0.5
+      const y = (e.clientY - r.top) / r.height - 0.5
+      el.style.setProperty('--ry', `${x * max}deg`)
+      el.style.setProperty('--rx', `${-y * max}deg`)
+    },
+    [max],
+  )
+  const onPointerLeave = useCallback(() => {
+    ref.current?.style.setProperty('--ry', '0deg')
+    ref.current?.style.setProperty('--rx', '0deg')
+  }, [])
+  return { ref, onPointerMove, onPointerLeave }
+}
+
+/* ---------------- Sign in ---------------- */
+
 function Login({ onDone }) {
   const demo = useDemo()
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const tilt = useTilt(5)
 
   async function submit(e) {
     e.preventDefault()
     setError('')
+    setBusy(true)
     try {
       const { token } = await api(`/auth/${mode}`, { method: 'POST', body: { email, password } })
       setToken(token)
       onDone()
     } catch (err) {
       setError(err.message)
+    } finally {
+      setBusy(false)
     }
   }
 
   return (
     <div className="login">
-      <form onSubmit={submit} className="card">
-        <h1>
+      <section className="pitch">
+        <div className="brand big">
           Doc<span>Sensei</span>
+        </div>
+        <h1>
+          Read the <em>fine print.</em>
+          <br />
+          Fast.
         </h1>
-        <p className="muted">Upload your leases, policies and bills. Ask anything, get answers with sources.</p>
-        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <input
-          type="password"
-          placeholder="Password (8+ characters)"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          minLength={8}
-        />
+        <p>
+          Drop in your lease, insurance policy, medical bill or that letter from the IRS. Ask anything in plain English.
+          Every answer points to the exact line it came from.
+        </p>
+        <ul className="pitch-steps">
+          <li>
+            <b>1</b> Make an account
+          </li>
+          <li>
+            <b>2</b> Add your Claude API key
+          </li>
+          <li>
+            <b>3</b> Upload and ask
+          </li>
+        </ul>
+      </section>
+
+      <form onSubmit={submit} className="sheet signin" {...tilt}>
+        <span className="clip" aria-hidden />
+        <h2>{mode === 'login' ? 'Welcome back' : 'Start your folder'}</h2>
+        <label>
+          Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+        </label>
+        <label>
+          Password <small>8+ characters</small>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={8}
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          />
+        </label>
         {error && <p className="error">{error}</p>}
-        <button type="submit">{mode === 'login' ? 'Sign in' : 'Create account'}</button>
-        {demo && <p className="demo">{DEMO_NOTE}</p>}
-        <button type="button" className="link" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
+        <button type="submit" className="btn" disabled={busy}>
+          {busy ? 'One moment…' : mode === 'login' ? 'Sign in' : 'Create account'}
+        </button>
+        <button type="button" className="textlink" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
           {mode === 'login' ? 'New here? Create an account' : 'Have an account? Sign in'}
         </button>
+        {demo && <p className="demo-note">{DEMO_NOTE}</p>}
       </form>
     </div>
   )
 }
 
-function Settings({ me, onClose, onChange }) {
+/* ---------------- API key dialog ---------------- */
+
+function KeyDialog({ me, onClose, onChange }) {
   const [key, setKey] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const ref = useRef(null)
+
+  useEffect(() => {
+    ref.current?.showModal()
+  }, [])
 
   async function save(e) {
     e.preventDefault()
@@ -108,12 +178,15 @@ function Settings({ me, onClose, onChange }) {
   }
 
   return (
-    <div className="overlay" onClick={onClose}>
-      <form className="card modal" onClick={(e) => e.stopPropagation()} onSubmit={save}>
+    <dialog ref={ref} className="keydialog" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
+      <form onSubmit={save}>
+        <button type="button" className="close" aria-label="Close" onClick={onClose}>
+          ×
+        </button>
         <h2>Your Claude API key</h2>
-        <p className="muted">
-          DocSensei uses your own key to answer questions and read scanned documents, so you only pay Anthropic for what
-          you use (usually a few cents a day). Get a key at{' '}
+        <p>
+          DocSensei answers with your own key, so you pay Anthropic only for what you use, usually a few cents a day. Get
+          one at{' '}
           <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">
             console.anthropic.com
           </a>
@@ -121,197 +194,342 @@ function Settings({ me, onClose, onChange }) {
         </p>
         {me?.has_api_key && (
           <p className="saved">
-            Saved key: <code>{me.api_key_hint}</code>{' '}
-            <button type="button" className="link danger" onClick={remove}>
+            <span className="stamp small">Saved</span> <code>{me.api_key_hint}</code>
+            <button type="button" className="textlink danger" onClick={remove}>
               Remove
             </button>
           </p>
         )}
-        <input
-          type="password"
-          placeholder={me?.has_api_key ? 'Paste a new key to replace it' : 'sk-ant-...'}
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-          autoComplete="off"
-          required
-        />
+        <label>
+          {me?.has_api_key ? 'Replace it' : 'Paste your key'}
+          <input
+            type="password"
+            placeholder="sk-ant-…"
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+            autoComplete="off"
+            required
+          />
+        </label>
         {error && <p className="error">{error}</p>}
-        <small className="muted">Your key is checked with Anthropic, then stored encrypted. It is never shown again or shared.</small>
+        <small className="muted">We check it with Anthropic, then store it encrypted. It is never shown again.</small>
         <div className="row">
-          <button type="button" className="ghost" onClick={onClose}>
-            Close
-          </button>
-          <button type="submit" disabled={busy || key.length < 20}>
-            {busy ? 'Checking…' : 'Save key'}
+          <button type="submit" className="btn" disabled={busy || key.length < 20}>
+            {busy ? 'Checking with Anthropic…' : 'Save key'}
           </button>
         </div>
       </form>
-    </div>
+    </dialog>
   )
 }
 
-function Sidebar({ docs, selected, setSelected, onUploaded, onDelete, onLogout, onSettings, me }) {
-  const [busy, setBusy] = useState(false)
+/* ---------------- The document tray ---------------- */
+
+function Folder({ doc, state, selected, onToggle, onDelete, index }) {
+  const t = typeOf(doc.doc_type)
+  return (
+    <li
+      className={`folder ${state} ${selected ? 'picked' : ''}`}
+      style={{ '--c': t.color, '--i': index }}
+      title={`${doc.filename} · ${t.label}`}
+    >
+      <button className="folder-body" onClick={onToggle} aria-pressed={selected}>
+        <span className="folder-tab">{t.tab}</span>
+        <span className="folder-sheet" aria-hidden />
+        <span className="folder-front">
+          <strong>{doc.filename.replace(/\.(pdf|txt|md|png|jpe?g|webp)$/i, '').replace(/[_-]+/g, ' ')}</strong>
+          <small>
+            {t.label} · {doc.pages} {doc.pages === 1 ? 'page' : 'pages'}
+            {doc.ocr ? ' · scanned' : ''}
+          </small>
+        </span>
+        {selected && (
+          <span className="check" aria-hidden>
+            ✓
+          </span>
+        )}
+      </button>
+      <button className="folder-x" onClick={onDelete} aria-label={`Delete ${doc.filename}`}>
+        ×
+      </button>
+    </li>
+  )
+}
+
+function Tray({ docs, selected, setSelected, cited, onUploaded, onDelete }) {
+  const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
-  const [docType, setDocType] = useState('')
+  const [over, setOver] = useState(false)
   const fileRef = useRef(null)
+  const uploadRef = useRef(null)
 
   async function upload(files) {
+    if (!files.length) return
     setError('')
-    setBusy(true)
     try {
-      for (const file of files) {
+      for (const [i, file] of files.entries()) {
+        setBusy(files.length > 1 ? `Filing ${i + 1} of ${files.length}: ${file.name}` : `Filing ${file.name}`)
         const form = new FormData()
         form.append('file', file)
-        if (docType) form.append('doc_type', docType)
         await api('/documents', { method: 'POST', form })
+        await onUploaded()
       }
-      onUploaded()
     } catch (err) {
       setError(err.message)
     } finally {
-      setBusy(false)
+      setBusy('')
       if (fileRef.current) fileRef.current.value = ''
     }
   }
+  useEffect(() => {
+    uploadRef.current = upload
+  })
+
+  // Let people drop files anywhere on the page.
+  useEffect(() => {
+    let depth = 0
+    const enter = (e) => {
+      if (![...(e.dataTransfer?.types || [])].includes('Files')) return
+      depth++
+      setOver(true)
+    }
+    const leave = () => {
+      depth = Math.max(0, depth - 1)
+      if (!depth) setOver(false)
+    }
+    const drop = (e) => {
+      e.preventDefault()
+      depth = 0
+      setOver(false)
+      if (e.dataTransfer?.files.length) uploadRef.current([...e.dataTransfer.files])
+    }
+    const prevent = (e) => e.preventDefault()
+    window.addEventListener('dragenter', enter)
+    window.addEventListener('dragleave', leave)
+    window.addEventListener('dragover', prevent)
+    window.addEventListener('drop', drop)
+    return () => {
+      window.removeEventListener('dragenter', enter)
+      window.removeEventListener('dragleave', leave)
+      window.removeEventListener('dragover', prevent)
+      window.removeEventListener('drop', drop)
+    }
+  }, [])
 
   const toggle = (id) => setSelected(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
+  const stateOf = (id) => (!cited ? '' : cited.has(id) ? 'hit' : 'miss')
 
   return (
-    <aside className="sidebar">
-      <div className="brand">
-        Doc<span>Sensei</span>
-      </div>
-
-      <label
-        className={`drop ${busy ? 'busy' : ''}`}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => {
-          e.preventDefault()
-          upload([...e.dataTransfer.files])
-        }}
-      >
-        <input ref={fileRef} type="file" accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp" multiple hidden onChange={(e) => upload([...e.target.files])} />
-        {busy ? 'Reading and indexing… scans and photos take up to a minute' : 'Drop PDFs or photos here, or click to upload'}
-      </label>
-      <select value={docType} onChange={(e) => setDocType(e.target.value)}>
-        <option value="">Detect type automatically</option>
-        {Object.entries(TYPE_LABELS).map(([k, v]) => (
-          <option key={k} value={k}>
-            {v}
-          </option>
-        ))}
-      </select>
-      {error && <p className="error">{error}</p>}
-
-      <div className="doc-head">
-        <span>Your documents</span>
-        {selected.length > 0 && (
-          <button className="link" onClick={() => setSelected([])}>
-            Search all
-          </button>
-        )}
-      </div>
-      <ul className="docs">
-        {docs.length === 0 && <li className="muted">Nothing uploaded yet.</li>}
-        {docs.map((d) => (
-          <li key={d.id} className={selected.includes(d.id) ? 'on' : ''}>
-            <button className="doc" onClick={() => toggle(d.id)} title="Limit questions to this document">
-              <strong>{d.filename}</strong>
-              <small>
-                {TYPE_LABELS[d.doc_type] ?? d.doc_type} · {d.pages} {d.pages === 1 ? 'page' : 'pages'}
-                {d.ocr ? ' · scanned' : ''}
-              </small>
+    <section className="tray" aria-label="Your documents">
+      <div className="tray-head">
+        <h2>
+          Your folder <small>{docs.length}</small>
+        </h2>
+        <p>
+          {cited
+            ? 'Highlighted: the documents the last answer came from. '
+            : selected.length
+              ? `Asking about ${selected.length} picked ${selected.length === 1 ? 'document' : 'documents'}. `
+              : 'Pick a document to ask about just that one. '}
+          {selected.length > 0 && (
+            <button className="textlink" onClick={() => setSelected([])}>
+              Ask about all
             </button>
-            <button className="x" onClick={() => onDelete(d.id)} title="Delete">
-              ×
-            </button>
+          )}
+        </p>
+      </div>
+      <div className="trayscroll">
+        <ul className="folders">
+          {docs.map((d, i) => (
+            <Folder
+              key={d.id}
+              doc={d}
+              index={i}
+              state={stateOf(d.id)}
+              selected={selected.includes(d.id)}
+              onToggle={() => toggle(d.id)}
+              onDelete={() => onDelete(d.id)}
+            />
+          ))}
+          <li className={`folder add ${busy ? 'busy' : ''}`}>
+            <label className="folder-body">
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp"
+                multiple
+                hidden
+                onChange={(e) => upload([...e.target.files])}
+              />
+              <span className="plus" aria-hidden>
+                +
+              </span>
+              <span className="add-text">{busy ? 'Reading…' : 'Add a PDF or photo'}</span>
+            </label>
           </li>
-        ))}
-      </ul>
-      <div className="foot">
-        <button className="link" onClick={onSettings}>
-          {me?.has_api_key ? 'API key ✓' : 'Add API key'}
-        </button>
-        <small className="muted">{me?.email}</small>
-        <button className="link" onClick={onLogout}>
-          Sign out
-        </button>
+        </ul>
       </div>
-    </aside>
+      {busy && <p className="status">{busy}. Scans and photos can take up to a minute.</p>}
+      {error && <p className="error">{error}</p>}
+      {over && (
+        <div className="dropveil" aria-hidden>
+          <span>Drop it in your folder</span>
+        </div>
+      )}
+    </section>
   )
 }
 
-// Turn "[2]" markers in the answer into clickable chips that open that source.
+/* ---------------- Answers ---------------- */
+
+// Highlight money, percentages and dates in answers, and turn [2] into a citation.
+const MARK_RE =
+  /(\[\d+\]|\$\d[\d,]*(?:\.\d{2})?|\b\d+(?:\.\d+)?%|\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?:, \d{4})?)/g
+
 function AnswerText({ text, onCite }) {
-  const parts = text.split(/(\[\d+\])/g)
+  const parts = text.split(MARK_RE)
   return (
     <p className="answer">
       {parts.map((p, i) => {
-        const m = p.match(/^\[(\d+)\]$/)
-        return m ? (
-          <button key={i} className="cite" onClick={() => onCite(Number(m[1]))}>
-            {m[1]}
-          </button>
-        ) : (
-          <span key={i}>{p}</span>
-        )
+        if (!p) return null
+        const cite = p.match(/^\[(\d+)\]$/)
+        if (cite)
+          return (
+            <button key={i} className="cite" onClick={() => onCite(Number(cite[1]))} aria-label={`Open source ${cite[1]}`}>
+              {cite[1]}
+            </button>
+          )
+        if (i % 2 === 1)
+          return (
+            <mark key={i} style={{ '--d': `${300 + (i % 9) * 80}ms` }}>
+              {p}
+            </mark>
+          )
+        return <span key={i}>{p}</span>
       })}
     </p>
   )
 }
 
-function Message({ msg, onSettings }) {
-  const [open, setOpen] = useState(null)
-  if (msg.role === 'user') return <div className="msg user">{msg.text}</div>
+function Turn({ msg, onCite, onSettings }) {
+  if (msg.role === 'user')
+    return (
+      <div className="turn ask">
+        <p>{msg.text}</p>
+      </div>
+    )
   return (
-    <div className="msg bot">
+    <div className="turn reply">
       {msg.error && <p className="error">{msg.error}</p>}
       {msg.needsKey && (
-        <button className="small" onClick={onSettings}>
+        <button className="btn small" onClick={onSettings}>
           Add your API key
         </button>
       )}
-      {msg.text && <AnswerText text={msg.text} onCite={(n) => setOpen(open === n ? null : n)} />}
+      {msg.text && <AnswerText text={msg.text} onCite={(n) => onCite(msg, n)} />}
       {msg.sources?.length > 0 && (
         <div className="sources">
+          <span>Sources</span>
           {msg.sources.map((s) => (
-            <button key={s.n} className={`src ${open === s.n ? 'on' : ''}`} onClick={() => setOpen(open === s.n ? null : s.n)}>
-              [{s.n}] {s.filename} · p.{s.page}
+            <button key={s.n} className="source" style={{ '--c': typeOf(s.doc_type).color }} onClick={() => onCite(msg, s.n)}>
+              <b>{s.n}</b> {s.filename} <small>p.{s.page}</small>
             </button>
           ))}
         </div>
       )}
-      {open && (
-        <blockquote className="quote">
-          <small>
-            {msg.sources[open - 1].filename}, page {msg.sources[open - 1].page}
-          </small>
-          {msg.sources[open - 1].text}
-        </blockquote>
-      )}
       {msg.timing && (
-        <small className="muted timing">
-          retrieval {msg.timing.retrieval} ms · answer {msg.timing.generation} ms
+        <small className="timing">
+          found in {Math.round(msg.timing.retrieval)} ms · answered in {(msg.timing.generation / 1000).toFixed(1)} s
         </small>
       )}
     </div>
   )
 }
 
-function Chat({ docs, selected, me, onSettings }) {
+const STOP = new Set(['what', 'when', 'does', 'have', 'with', 'about', 'there', 'this', 'that', 'from', 'will', 'much', 'many', 'your', 'list', 'every', 'documents'])
+
+// The quoted passage, shown as a sheet of paper with words from the question highlighted.
+function SourceSheet({ source, question, onClose }) {
+  const ref = useRef(null)
+  const tilt = useTilt(7)
+  useEffect(() => {
+    ref.current?.showModal()
+  }, [])
+  const t = typeOf(source.doc_type)
+
+  const re = useMemo(() => {
+    const words = [...new Set((question || '').toLowerCase().match(/[a-z0-9$%]{4,}/g) || [])].filter((w) => !STOP.has(w))
+    if (!words.length) return null
+    return new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi')
+  }, [question])
+  const parts = re ? source.text.split(re) : [source.text]
+
+  return (
+    <dialog ref={ref} className="sheetdialog" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
+      <div className="paper" style={{ '--c': t.color }} {...tilt}>
+        <button className="close" aria-label="Close" onClick={onClose}>
+          ×
+        </button>
+        <header>
+          <span className="stamp">p. {source.page}</span>
+          <small>
+            {t.label} · source {source.n}
+          </small>
+          <h2>{source.filename}</h2>
+        </header>
+        <blockquote>
+          {parts.map((p, i) =>
+            re && i % 2 === 1 ? (
+              <mark key={i} style={{ '--d': `${250 + (i % 9) * 70}ms` }}>
+                {p}
+              </mark>
+            ) : (
+              <span key={i}>{p}</span>
+            ),
+          )}
+        </blockquote>
+      </div>
+    </dialog>
+  )
+}
+
+function Reading() {
+  return (
+    <div className="turn reply reading" role="status">
+      <span className="flip" aria-hidden>
+        <i />
+        <i />
+        <i />
+      </span>
+      Reading your documents…
+    </div>
+  )
+}
+
+/* ---------------- Main screen ---------------- */
+
+function Desk({ me, docs, refresh, loadMe, onLogout }) {
   const demo = useDemo()
+  const [selected, setSelected] = useState([])
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
+  const [open, setOpen] = useState(null) // { source, question }
+  const [showKey, setShowKey] = useState(false)
   const endRef = useRef(null)
+  const inputRef = useRef(null)
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [messages])
+    if (messages.length) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [messages, busy])
+
+  // The last answer's sources light up their documents in the tray.
+  const lastBot = [...messages].reverse().find((m) => m.role === 'bot' && m.sources?.length)
+  const cited = lastBot ? new Set(lastBot.sources.map((s) => s.doc_id)) : null
 
   async function ask(question) {
-    if (!question.trim() || busy) return
+    question = question.trim()
+    if (!question || busy) return
     setInput('')
     const history = messages
       .filter((m) => m.text)
@@ -320,106 +538,18 @@ function Chat({ docs, selected, me, onSettings }) {
     setMessages((m) => [...m, { role: 'user', text: question }])
     setBusy(true)
     try {
-      const res = await api('/ask', {
-        method: 'POST',
-        body: { question, doc_ids: selected.length ? selected : null, history },
-      })
-      setMessages((m) => [...m, { role: 'bot', text: res.answer, error: res.error, needsKey: res.needs_api_key, sources: res.sources, timing: res.timing_ms }])
+      const res = await api('/ask', { method: 'POST', body: { question, doc_ids: selected.length ? selected : null, history } })
+      setMessages((m) => [
+        ...m,
+        { role: 'bot', question, text: res.answer, error: res.error, needsKey: res.needs_api_key, sources: res.sources, timing: res.timing_ms },
+      ])
     } catch (err) {
       setMessages((m) => [...m, { role: 'bot', error: err.message }])
     } finally {
       setBusy(false)
+      inputRef.current?.focus()
     }
   }
-
-  const scope = selected.length
-    ? `Asking about ${selected.length} selected ${selected.length === 1 ? 'document' : 'documents'}`
-    : `Asking across all ${docs.length} documents`
-
-  return (
-    <main className="chat">
-      {me && !me.has_api_key && (
-        <div className="banner">
-          Add your Claude API key to get answers and read scanned documents.{' '}
-          <button className="link" onClick={onSettings}>
-            Add key
-          </button>
-        </div>
-      )}
-      {demo && <div className="banner demo-banner">Free demo: data resets when the server restarts.</div>}
-      <div className="thread">
-        {messages.length === 0 && (
-          <div className="empty">
-            <h2>Ask about your documents</h2>
-            <p className="muted">Every answer links back to the exact passage it came from.</p>
-            <div className="suggest">
-              {SUGGESTIONS.map((s) => (
-                <button key={s} onClick={() => ask(s)} disabled={!docs.length}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        {messages.map((m, i) => (
-          <Message key={i} msg={m} onSettings={onSettings} />
-        ))}
-        {busy && <div className="msg bot muted">Reading your documents…</div>}
-        <div ref={endRef} />
-      </div>
-      <form
-        className="composer"
-        onSubmit={(e) => {
-          e.preventDefault()
-          ask(input)
-        }}
-      >
-        <small className="muted">{scope}</small>
-        <div>
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={docs.length ? 'e.g. Am I covered if my laptop is stolen?' : 'Upload a document to start'}
-            disabled={!docs.length}
-          />
-          <button type="submit" disabled={busy || !input.trim()}>
-            Ask
-          </button>
-        </div>
-      </form>
-    </main>
-  )
-}
-
-export default function App() {
-  const [authed, setAuthed] = useState(Boolean(getToken()))
-  const [docs, setDocs] = useState([])
-  const [selected, setSelected] = useState([])
-  const [me, setMe] = useState(null)
-  const [showSettings, setShowSettings] = useState(false)
-
-  async function loadMe() {
-    try {
-      setMe(await api('/me'))
-    } catch {
-      setAuthed(Boolean(getToken()))
-    }
-  }
-
-  async function refresh() {
-    try {
-      setDocs(await api('/documents'))
-    } catch {
-      setAuthed(Boolean(getToken()))
-    }
-  }
-
-  useEffect(() => {
-    if (authed) {
-      refresh()
-      loadMe()
-    }
-  }, [authed])
 
   async function remove(id) {
     await api(`/documents/${id}`, { method: 'DELETE' })
@@ -427,28 +557,150 @@ export default function App() {
     refresh()
   }
 
+  const empty = messages.length === 0
+
+  return (
+    <div className="desk">
+      <header className="top">
+        <div className="brand">
+          Doc<span>Sensei</span>
+        </div>
+        <nav>
+          <button className={`keypill ${me?.has_api_key ? 'ok' : ''}`} onClick={() => setShowKey(true)}>
+            <i aria-hidden /> {me?.has_api_key ? 'API key saved' : 'Add API key'}
+          </button>
+          <span className="who">{me?.email}</span>
+          <button className="textlink" onClick={onLogout}>
+            Sign out
+          </button>
+        </nav>
+      </header>
+
+      {(demo || (me && !me.has_api_key)) && (
+        <div className="notes">
+          {me && !me.has_api_key && (
+            <p className="note">
+              Add your Claude API key to get answers and read scans.{' '}
+              <button className="textlink" onClick={() => setShowKey(true)}>
+                Add it now
+              </button>
+            </p>
+          )}
+          {demo && <p className="note quiet">Free demo: accounts and documents reset when the server restarts.</p>}
+        </div>
+      )}
+
+      <section className={`intro ${empty ? '' : 'compact'}`}>
+        <h1>{docs.length ? 'Ask your paperwork.' : 'Start a folder.'}</h1>
+        <form
+          className="askbox"
+          onSubmit={(e) => {
+            e.preventDefault()
+            ask(input)
+          }}
+        >
+          <label htmlFor="q">
+            {docs.length
+              ? `${docs.length} ${docs.length === 1 ? 'document' : 'documents'} in your folder. What do you want to know?`
+              : 'Add a document below, or drop one anywhere on the page.'}
+          </label>
+          <div className="askrow">
+            <input
+              id="q"
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={docs.length ? 'Am I covered if my laptop is stolen?' : 'Upload a document first'}
+              disabled={!docs.length}
+              autoComplete="off"
+            />
+            <button className="btn" disabled={busy || !input.trim()}>
+              Ask
+            </button>
+          </div>
+          {empty && docs.length > 0 && (
+            <div className="chips">
+              {SUGGESTIONS.map((s) => (
+                <button key={s} type="button" onClick={() => ask(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+        </form>
+      </section>
+
+      <Tray docs={docs} selected={selected} setSelected={setSelected} cited={cited} onUploaded={refresh} onDelete={remove} />
+
+      {!empty && (
+        <section className="thread" aria-live="polite">
+          {messages.map((m, i) => (
+            <Turn
+              key={i}
+              msg={m}
+              onSettings={() => setShowKey(true)}
+              onCite={(msg, n) => msg.sources?.[n - 1] && setOpen({ source: msg.sources[n - 1], question: msg.question })}
+            />
+          ))}
+          {busy && <Reading />}
+          <div ref={endRef} />
+        </section>
+      )}
+
+      <footer className="foot">
+        <span>DocSensei answers only from your documents and cites the source.</span>
+        <span>Information, not legal, medical or financial advice.</span>
+      </footer>
+
+      {open?.source && <SourceSheet source={open.source} question={open.question} onClose={() => setOpen(null)} />}
+      {showKey && <KeyDialog me={me} onClose={() => setShowKey(false)} onChange={loadMe} />}
+    </div>
+  )
+}
+
+export default function App() {
+  const [authed, setAuthed] = useState(Boolean(getToken()))
+  const [docs, setDocs] = useState([])
+  const [me, setMe] = useState(null)
+
+  const refresh = useCallback(async () => {
+    try {
+      setDocs(await api('/documents'))
+    } catch {
+      setAuthed(Boolean(getToken()))
+    }
+  }, [])
+
+  const loadMe = useCallback(async () => {
+    try {
+      setMe(await api('/me'))
+    } catch {
+      setAuthed(Boolean(getToken()))
+    }
+  }, [])
+
+  useEffect(() => {
+    if (authed) {
+      refresh()
+      loadMe()
+    }
+  }, [authed, refresh, loadMe])
+
   if (!authed) return <Login onDone={() => setAuthed(true)} />
 
   return (
-    <div className="app">
-      <Sidebar
-        docs={docs}
-        selected={selected}
-        setSelected={setSelected}
-        onUploaded={refresh}
-        onDelete={remove}
-        onLogout={async () => {
-          await api('/auth/logout', { method: 'POST' }).catch(() => {})
-          setToken(null)
-          setAuthed(false)
-          setDocs([])
-          setMe(null)
-        }}
-        onSettings={() => setShowSettings(true)}
-        me={me}
-      />
-      <Chat docs={docs} selected={selected} me={me} onSettings={() => setShowSettings(true)} />
-      {showSettings && <Settings me={me} onClose={() => setShowSettings(false)} onChange={loadMe} />}
-    </div>
+    <Desk
+      me={me}
+      docs={docs}
+      refresh={refresh}
+      loadMe={loadMe}
+      onLogout={async () => {
+        await api('/auth/logout', { method: 'POST' }).catch(() => {})
+        setToken(null)
+        setAuthed(false)
+        setDocs([])
+        setMe(null)
+      }}
+    />
   )
 }
